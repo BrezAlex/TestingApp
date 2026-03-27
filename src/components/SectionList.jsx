@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 
-export default function SectionList({ 
-  sections, 
-  onSelect, 
-  onBack, 
+export default function SectionList({
+  sections,
+  onSelect,
+  onBack,
   questionsData,
-  sectionStats 
+  sectionStats
 }) {
   const [selectedSection, setSelectedSection] = useState(null);
 
-  // Считаем количество вопросов в разделе
   const getQuestionsCount = (sectionName) => {
     if (!questionsData) return 0;
     return questionsData.filter(q => q.Раздел === sectionName).length;
   };
 
-  // Если выбран раздел - показываем выбор режима
   if (selectedSection) {
     const totalQuestions = getQuestionsCount(selectedSection);
     const stats = sectionStats?.[selectedSection] || { accuracy: 0, totalTests: 0 };
@@ -24,12 +22,11 @@ export default function SectionList({
       <div style={styles.container}>
         <div style={styles.header}>
           <button onClick={() => setSelectedSection(null)} style={styles.backButton}>
-            ← Выбор раздела
+            ← Назад
           </button>
           <h2 style={styles.title}>{selectedSection}</h2>
         </div>
 
-        {/* Статистика по разделу */}
         {stats.totalTests > 0 && (
           <div style={styles.statsCard}>
             <div style={styles.statsRow}>
@@ -37,13 +34,13 @@ export default function SectionList({
               <span style={styles.statValue}>{stats.totalTests}</span>
             </div>
             <div style={styles.statsRow}>
-              <span style={styles.statLabel}>✅ Процент правильных:</span>
-              <span style={{...styles.statValue, color: getAccuracyColor(stats.accuracy)}}>
+              <span style={styles.statLabel}>✅ Точность:</span>
+              <span style={{ ...styles.statValue, color: getAccuracyColor(stats.accuracy) }}>
                 {stats.accuracy}%
               </span>
             </div>
             <div style={styles.progressBar}>
-              <div 
+              <div
                 style={{
                   ...styles.progressFill,
                   width: `${stats.accuracy}%`,
@@ -54,14 +51,10 @@ export default function SectionList({
           </div>
         )}
 
-        {/* Выбор количества вопросов */}
         <div style={styles.modeSection}>
           <h3 style={styles.modeTitle}>Выберите режим:</h3>
-          
-          <button
-            onClick={() => onSelect(selectedSection, 14)}
-            style={styles.modeButton}
-          >
+
+          <button onClick={() => onSelect(selectedSection, 14)} style={styles.modeButton}>
             <div style={styles.modeIcon}>📝</div>
             <div style={styles.modeContent}>
               <span style={styles.modeName}>Экзамен (14 вопросов)</span>
@@ -69,10 +62,7 @@ export default function SectionList({
             </div>
           </button>
 
-          <button
-            onClick={() => onSelect(selectedSection, null)}
-            style={styles.modeButton}
-          >
+          <button onClick={() => onSelect(selectedSection, null)} style={styles.modeButton}>
             <div style={styles.modeIcon}>📚</div>
             <div style={styles.modeContent}>
               <span style={styles.modeName}>Все вопросы ({totalQuestions})</span>
@@ -80,13 +70,9 @@ export default function SectionList({
             </div>
           </button>
 
-          {/* Дополнительные опции */}
           {totalQuestions > 14 && (
             <>
-              <button
-                onClick={() => onSelect(selectedSection, 20)}
-                style={styles.modeButton}
-              >
+              <button onClick={() => onSelect(selectedSection, 20)} style={styles.modeButton}>
                 <div style={styles.modeIcon}>🎯</div>
                 <div style={styles.modeContent}>
                   <span style={styles.modeName}>20 вопросов</span>
@@ -94,10 +80,7 @@ export default function SectionList({
                 </div>
               </button>
 
-              <button
-                onClick={() => onSelect(selectedSection, 5)}
-                style={styles.modeButton}
-              >
+              <button onClick={() => onSelect(selectedSection, 5)} style={styles.modeButton}>
                 <div style={styles.modeIcon}>⚡</div>
                 <div style={styles.modeContent}>
                   <span style={styles.modeName}>5 вопросов</span>
@@ -111,7 +94,6 @@ export default function SectionList({
     );
   }
 
-  // Список разделов
   return (
     <div style={styles.container}>
       <div style={styles.header}>
@@ -125,7 +107,7 @@ export default function SectionList({
         {sections.map((section, index) => {
           const count = getQuestionsCount(section);
           const stats = sectionStats?.[section] || { accuracy: 0, totalTests: 0 };
-          
+
           return (
             <button
               key={index}
@@ -138,10 +120,7 @@ export default function SectionList({
                   <div style={styles.sectionMeta}>
                     <span style={styles.questionCount}>{count} вопросов</span>
                     {stats.totalTests > 0 && (
-                      <span style={{
-                        ...styles.lastScore,
-                        color: getAccuracyColor(stats.accuracy)
-                      }}>
+                      <span style={{ ...styles.lastScore, color: getAccuracyColor(stats.accuracy) }}>
                         {stats.accuracy}%
                       </span>
                     )}
@@ -149,11 +128,10 @@ export default function SectionList({
                 </div>
                 <span style={styles.sectionArrow}>→</span>
               </div>
-              
-              {/* Прогресс бар если есть статистика */}
+
               {stats.totalTests > 0 && (
                 <div style={styles.miniProgressBar}>
-                  <div 
+                  <div
                     style={{
                       ...styles.miniProgressFill,
                       width: `${stats.accuracy}%`,
@@ -168,19 +146,16 @@ export default function SectionList({
       </div>
 
       <div style={styles.footer}>
-        <p style={styles.footerText}>
-          Всего разделов: {sections.length}
-        </p>
+        <p style={styles.footerText}>Всего разделов: {sections.length}</p>
       </div>
     </div>
   );
 }
 
-// Вспомогательная функция для цвета прогресса
 function getAccuracyColor(accuracy) {
-  if (accuracy >= 85) return '#81c784';
-  if (accuracy >= 60) return '#ffb74d';
-  return '#e57373';
+  if (accuracy >= 85) return 'var(--green)';
+  if (accuracy >= 60) return 'var(--yellow)';
+  return 'var(--red)';
 }
 
 const styles = {
@@ -196,34 +171,35 @@ const styles = {
     marginBottom: '30px'
   },
   title: {
-    color: '#fff',
+    color: 'var(--text-primary)',
     margin: 0,
-    fontSize: '28px'
+    fontSize: '26px',
+    fontWeight: '600'
   },
   backButton: {
     padding: '10px 20px',
-    backgroundColor: '#333',
-    color: '#fff',
-    border: '1px solid #444',
-    borderRadius: '6px',
+    backgroundColor: 'var(--bg-card)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border)',
+    borderRadius: '8px',
     cursor: 'pointer',
-    fontSize: '15px'
+    fontSize: '14px'
   },
   sectionsGrid: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px'
+    gap: '10px'
   },
   sectionButton: {
-    padding: '18px 24px',
-    backgroundColor: '#2a2a2a',
-    color: '#eee',
-    border: '2px solid #444',
-    borderRadius: '8px',
+    padding: '16px 20px',
+    backgroundColor: 'var(--bg-card)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border)',
+    borderRadius: '10px',
     cursor: 'pointer',
-    fontSize: '16px',
+    fontSize: '15px',
     textAlign: 'left',
-    transition: 'all 0.2s',
+    transition: 'border-color 0.15s, background 0.15s',
     position: 'relative',
     overflow: 'hidden'
   },
@@ -235,121 +211,87 @@ const styles = {
   sectionLeft: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '5px',
+    gap: '4px',
     alignItems: 'flex-start'
   },
   sectionName: {
     fontWeight: '500',
-    fontSize: '16px'
+    fontSize: '15px',
+    color: 'var(--text-primary)'
   },
   sectionMeta: {
     display: 'flex',
-    gap: '15px',
-    fontSize: '13px'
+    gap: '14px',
+    fontSize: '12px'
   },
-  questionCount: {
-    color: '#888'
-  },
-  lastScore: {
-    fontWeight: 'bold'
-  },
-  sectionArrow: {
-    color: '#64b5f6',
-    fontSize: '20px'
-  },
+  questionCount: { color: 'var(--text-muted)' },
+  lastScore: { fontWeight: '700' },
+  sectionArrow: { color: 'var(--accent)', fontSize: '18px' },
   miniProgressBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     height: '3px',
-    backgroundColor: '#333'
+    backgroundColor: 'var(--border)'
   },
   miniProgressFill: {
     height: '100%',
     transition: 'width 0.3s ease'
   },
   footer: {
-    marginTop: '30px',
+    marginTop: '28px',
     textAlign: 'center',
-    padding: '20px',
-    borderTop: '1px solid #333'
+    padding: '16px',
+    borderTop: '1px solid var(--border)'
   },
-  footerText: {
-    color: '#666',
-    fontSize: '14px',
-    margin: 0
-  },
-  // Стили для экрана выбора режима
-  modeSection: {
-    marginTop: '30px'
-  },
+  footerText: { color: 'var(--text-muted)', fontSize: '13px', margin: 0 },
+  // режим выбора
+  modeSection: { marginTop: '24px' },
   modeTitle: {
-    color: '#fff',
-    fontSize: '20px',
-    marginBottom: '20px'
+    color: 'var(--text-primary)',
+    fontSize: '18px',
+    marginBottom: '16px',
+    fontWeight: '500'
   },
   statsCard: {
-    backgroundColor: '#1e1e1e',
-    borderRadius: '8px',
-    padding: '20px',
-    marginBottom: '25px',
-    border: '1px solid #333'
+    backgroundColor: 'var(--bg-card)',
+    borderRadius: '10px',
+    padding: '18px',
+    marginBottom: '20px',
+    border: '1px solid var(--border)'
   },
   statsRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    marginBottom: '10px'
+    marginBottom: '8px'
   },
-  statLabel: {
-    color: '#888',
-    fontSize: '14px'
-  },
-  statValue: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: '16px'
-  },
+  statLabel: { color: 'var(--text-secondary)', fontSize: '14px' },
+  statValue: { color: 'var(--text-primary)', fontWeight: '700', fontSize: '15px' },
   progressBar: {
-    height: '8px',
-    backgroundColor: '#333',
-    borderRadius: '4px',
+    height: '6px',
+    backgroundColor: 'var(--bg-input)',
+    borderRadius: '3px',
     overflow: 'hidden',
-    marginTop: '10px'
+    marginTop: '8px'
   },
-  progressFill: {
-    height: '100%',
-    transition: 'width 0.3s ease'
-  },
+  progressFill: { height: '100%', transition: 'width 0.3s ease' },
   modeButton: {
     display: 'flex',
     alignItems: 'center',
-    gap: '15px',
+    gap: '14px',
     width: '100%',
-    padding: '20px',
-    backgroundColor: '#2a2a2a',
-    border: '2px solid #444',
-    borderRadius: '8px',
+    padding: '18px 20px',
+    backgroundColor: 'var(--bg-card)',
+    border: '1px solid var(--border)',
+    borderRadius: '10px',
     cursor: 'pointer',
-    marginBottom: '12px',
-    transition: 'all 0.2s',
+    marginBottom: '10px',
+    transition: 'border-color 0.15s',
     textAlign: 'left'
   },
-  modeIcon: {
-    fontSize: '32px'
-  },
-  modeContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px'
-  },
-  modeName: {
-    color: '#fff',
-    fontSize: '16px',
-    fontWeight: '500'
-  },
-  modeDesc: {
-    color: '#888',
-    fontSize: '13px'
-  }
+  modeIcon: { fontSize: '28px', flexShrink: 0 },
+  modeContent: { display: 'flex', flexDirection: 'column', gap: '3px' },
+  modeName: { color: 'var(--text-primary)', fontSize: '15px', fontWeight: '500' },
+  modeDesc: { color: 'var(--text-muted)', fontSize: '12px' }
 };

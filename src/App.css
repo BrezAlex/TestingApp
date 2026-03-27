@@ -1,4 +1,83 @@
-/* Глобальные стили */
+/* ============================================================
+   CSS переменные — тёмная тема (по умолчанию)
+   ============================================================ */
+:root,
+[data-theme="dark"] {
+  --bg-page:      #0f0f13;
+  --bg-card:      #1a1a22;
+  --bg-card-2:    #222230;
+  --bg-input:     #2a2a3a;
+  --border:       #333345;
+  --border-hover: #4a4a66;
+
+  --text-primary:   #f0f0f5;
+  --text-secondary: #9090a8;
+  --text-muted:     #606078;
+
+  --accent:         #6c63ff;
+  --accent-hover:   #7c74ff;
+  --accent-bg:      rgba(108, 99, 255, 0.15);
+
+  --green:          #4caf50;
+  --green-bg:       rgba(76, 175, 80, 0.15);
+  --red:            #ef5350;
+  --red-bg:         rgba(239, 83, 80, 0.15);
+  --yellow:         #ffca28;
+  --yellow-bg:      rgba(255, 202, 40, 0.15);
+  --blue:           #42a5f5;
+  --blue-bg:        rgba(66, 165, 245, 0.15);
+
+  --shadow:         0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.3);
+
+  --progress-bg:    #222230;
+  --progress-fill:  #6c63ff;
+
+  --scrollbar-track: #1a1a22;
+  --scrollbar-thumb: #3a3a50;
+}
+
+/* ============================================================
+   Светлая тема
+   ============================================================ */
+[data-theme="light"] {
+  --bg-page:      #f5f5fa;
+  --bg-card:      #ffffff;
+  --bg-card-2:    #f0f0f8;
+  --bg-input:     #e8e8f0;
+  --border:       #d8d8e8;
+  --border-hover: #b0b0cc;
+
+  --text-primary:   #1a1a2e;
+  --text-secondary: #555570;
+  --text-muted:     #9090aa;
+
+  --accent:         #5c54e0;
+  --accent-hover:   #4a43cc;
+  --accent-bg:      rgba(92, 84, 224, 0.1);
+
+  --green:          #2e7d32;
+  --green-bg:       rgba(46, 125, 50, 0.1);
+  --red:            #c62828;
+  --red-bg:         rgba(198, 40, 40, 0.1);
+  --yellow:         #e65100;
+  --yellow-bg:      rgba(230, 81, 0, 0.1);
+  --blue:           #1565c0;
+  --blue-bg:        rgba(21, 101, 192, 0.1);
+
+  --shadow:         0 4px 24px rgba(0, 0, 0, 0.1);
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.08);
+
+  --progress-bg:    #e0e0ee;
+  --progress-fill:  #5c54e0;
+
+  --scrollbar-track: #f0f0f8;
+  --scrollbar-thumb: #c0c0d8;
+}
+
+/* ============================================================
+   Сброс и базовые стили
+   ============================================================ */
 * {
   margin: 0;
   padding: 0;
@@ -6,12 +85,16 @@
 }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #121212;
-  color: #eee;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* ============================================================
+   Контейнер приложения
+   ============================================================ */
 .app-container {
   max-width: 900px;
   margin: 0 auto;
@@ -19,96 +102,112 @@ body {
   min-height: 100vh;
 }
 
-/* Заголовок теста */
+/* ============================================================
+   Заголовок теста
+   ============================================================ */
 .test-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 20px;
-  background-color: #1e1e1e;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  border: 1px solid #333;
+  padding: 12px 20px;
+  background-color: var(--bg-card);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
 }
 
-.mode-exam, .mode-practice {
-  color: #64b5f6;
-  font-weight: bold;
-  font-size: 16px;
-  min-width: 150px;
+.mode-exam {
+  color: var(--red);
+  font-weight: 600;
+  font-size: 15px;
+  min-width: 130px;
+  text-align: center;
+}
+
+.mode-practice {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 15px;
+  min-width: 130px;
   text-align: center;
 }
 
 .section-name {
-  color: #888;
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: 13px;
   min-width: 200px;
   text-align: center;
+  flex: 1;
 }
 
 .question-count {
-  color: #aaa;
-  font-size: 14px;
-  min-width: 100px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 80px;
   text-align: center;
 }
 
-/* Анимации */
+/* ============================================================
+   Прогресс-бар (НОВОЕ)
+   ============================================================ */
+.progress-bar-wrap {
+  height: 4px;
+  background: var(--progress-bg);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--progress-fill);
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   Анимации
+   ============================================================ */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
 .app-container > * {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.25s ease-out;
 }
 
-/* Скроллбар */
-::-webkit-scrollbar {
-  width: 10px;
-}
+/* ============================================================
+   Скроллбар
+   ============================================================ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
 
-::-webkit-scrollbar-track {
-  background: #1e1e1e;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #444;
-  border-radius: 5px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
-}
-
-/* Адаптивность */
+/* ============================================================
+   Адаптивность
+   ============================================================ */
 @media (max-width: 768px) {
-  .app-container {
-    padding: 10px;
-  }
-  
-  .test-header {
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
-  }
+  .app-container { padding: 12px; }
+  .test-header { flex-direction: column; gap: 6px; text-align: center; }
 }
 
-/* Фокус для доступности */
-button:focus {
-  outline: 2px solid #1976d2;
+/* ============================================================
+   Утилиты
+   ============================================================ */
+button:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Отключение выделения текста */
-.no-select {
-  user-select: none;
-}
+.no-select { user-select: none; }

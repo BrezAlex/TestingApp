@@ -3,7 +3,7 @@ import React from 'react';
 export default function TestNavigation({
   currentIndex,
   totalQuestions,
-  isPracticeMode,
+  testMode,
   onPrevious,
   onNext,
   onFinish,
@@ -14,24 +14,33 @@ export default function TestNavigation({
 
   return (
     <div style={styles.container}>
+      {/* Кнопка назад */}
       <button
         onClick={onPrevious}
         disabled={isFirst || !canGoBack}
         style={{
           ...styles.navButton,
-          opacity: (isFirst || !canGoBack) ? 0.5 : 1,
-          cursor: (isFirst || !canGoBack) ? 'not-allowed' : 'pointer'
+          opacity: isFirst || !canGoBack ? 0.4 : 1,
+          cursor: isFirst || !canGoBack ? 'not-allowed' : 'pointer'
         }}
       >
         ← Назад
       </button>
 
-      <button
-        onClick={isLast ? onFinish : onNext}
-        style={isLast ? styles.finishButton : styles.nextButton}
-      >
-        {isLast ? 'Завершить' : 'Далее →'}
-      </button>
+      {/* Правая группа: Завершить + Далее */}
+      <div style={styles.rightGroup}>
+        {/* Завершить — всегда видна */}
+        <button onClick={onFinish} style={styles.finishButton}>
+          Завершить
+        </button>
+
+        {/* Далее — только если не последний вопрос */}
+        {!isLast && (
+          <button onClick={onNext} style={styles.nextButton}>
+            Далее →
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -40,38 +49,46 @@ const styles = {
   container: {
     display: 'flex',
     justifyContent: 'space-between',
-    marginTop: '40px',
-    borderTop: '1px solid #333',
+    alignItems: 'center',
+    marginTop: '32px',
+    borderTop: '1px solid var(--border)',
     paddingTop: '20px',
-    gap: '15px'
+    gap: '12px'
   },
   navButton: {
-    padding: '12px 25px',
-    backgroundColor: '#333',
-    color: '#fff',
-    border: '1px solid #444',
-    borderRadius: '6px',
-    fontSize: '15px',
-    transition: 'all 0.2s'
+    padding: '12px 24px',
+    backgroundColor: 'var(--bg-card)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border)',
+    borderRadius: '8px',
+    fontSize: '14px',
+    transition: 'all 0.15s'
   },
-  nextButton: {
-    padding: '12px 25px',
-    backgroundColor: '#1976d2',
-    color: '#fff',
-    border: 'none',
-    borderRadius: '6px',
-    fontSize: '15px',
-    cursor: 'pointer',
-    transition: 'all 0.2s'
+  rightGroup: {
+    display: 'flex',
+    gap: '10px',
+    alignItems: 'center'
   },
   finishButton: {
-    padding: '12px 25px',
-    backgroundColor: '#d32f2f',
+    padding: '12px 22px',
+    backgroundColor: 'transparent',
+    color: 'var(--red)',
+    border: '1px solid var(--red)',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontWeight: '500',
+    cursor: 'pointer',
+    transition: 'all 0.15s'
+  },
+  nextButton: {
+    padding: '12px 28px',
+    backgroundColor: 'var(--accent)',
     color: '#fff',
     border: 'none',
-    borderRadius: '6px',
-    fontSize: '15px',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontWeight: '600',
     cursor: 'pointer',
-    transition: 'all 0.2s'
+    transition: 'all 0.15s'
   }
 };

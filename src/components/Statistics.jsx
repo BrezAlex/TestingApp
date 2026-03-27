@@ -1,19 +1,16 @@
 import React from 'react';
 
-export default function Statistics({ 
-  statistics, 
-  history, 
+export default function Statistics({
+  statistics,
+  history,
   onBackToMenu,
-  onClearHistory 
+  onClearHistory,
+  favoritesCount,
+  mistakesCount,
+  onClearFavorites,
+  onClearMistakes
 }) {
-  const { 
-    totalTests, 
-    averageScore, 
-    passedTests, 
-    failedTests, 
-    bestScore,
-    bySection 
-  } = statistics;
+  const { totalTests, averageScore, passedTests, failedTests, bestScore, bySection } = statistics;
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
@@ -27,56 +24,71 @@ export default function Statistics({
   };
 
   const getScoreColor = (score) => {
-    if (score >= 85) return '#81c784';
-    if (score >= 60) return '#ffb74d';
-    return '#e57373';
+    if (score >= 85) return 'var(--green)';
+    if (score >= 60) return 'var(--yellow)';
+    return 'var(--red)';
   };
+
+  const modeLabel = (mode) => ({
+    exam: 'Экзамен',
+    practice: 'Тренировка',
+    favorites: 'Избранное',
+    mistakes: 'Ошибки'
+  }[mode] || mode);
 
   return (
     <div style={styles.container}>
       <div style={styles.header}>
         <h1 style={styles.title}>📊 Статистика</h1>
-        <button onClick={onBackToMenu} style={styles.backButton}>
-          ← В меню
-        </button>
+        <button onClick={onBackToMenu} style={styles.backButton}>← В меню</button>
       </div>
 
       {/* Общая статистика */}
       <div style={styles.section}>
         <h2 style={styles.sectionTitle}>Общая статистика</h2>
-        
         <div style={styles.statsGrid}>
-          <div style={styles.statCard}>
-            <div style={styles.statValue}>{totalTests}</div>
-            <div style={styles.statLabel}>Всего тестов</div>
-          </div>
-          
-          <div style={styles.statCard}>
-            <div style={{ ...styles.statValue, color: getScoreColor(averageScore) }}>
-              {averageScore}%
+          {[
+            { value: totalTests, label: 'Всего тестов', color: 'var(--accent)' },
+            { value: `${averageScore}%`, label: 'Средний результат', color: getScoreColor(averageScore) },
+            { value: passedTests, label: 'Сдано', color: 'var(--green)' },
+            { value: failedTests, label: 'Не сдано', color: 'var(--red)' },
+            { value: `${bestScore}%`, label: 'Лучший результат', color: 'var(--blue)' }
+          ].map((item, i) => (
+            <div key={i} style={styles.statCard}>
+              <div style={{ ...styles.statValue, color: item.color }}>{item.value}</div>
+              <div style={styles.statLabel}>{item.label}</div>
             </div>
-            <div style={styles.statLabel}>Средний результат</div>
-          </div>
-          
-          <div style={styles.statCard}>
-            <div style={{ ...styles.statValue, color: '#81c784' }}>
-              {passedTests}
+          ))}
+        </div>
+      </div>
+
+      {/* Избранное и ошибки */}
+      <div style={styles.section}>
+        <h2 style={styles.sectionTitle}>Мои данные</h2>
+        <div style={styles.dataRow}>
+          <div style={styles.dataCard}>
+            <span style={styles.dataIcon}>★</span>
+            <div style={styles.dataInfo}>
+              <div style={styles.dataValue}>{favoritesCount}</div>
+              <div style={styles.dataLabel}>Избранных вопросов</div>
             </div>
-            <div style={styles.statLabel}>Сдано тестов</div>
+            {favoritesCount > 0 && (
+              <button onClick={onClearFavorites} style={styles.clearSmall}>
+                Очистить
+              </button>
+            )}
           </div>
-          
-          <div style={styles.statCard}>
-            <div style={{ ...styles.statValue, color: '#e57373' }}>
-              {failedTests}
+          <div style={styles.dataCard}>
+            <span style={styles.dataIcon}>🔁</span>
+            <div style={styles.dataInfo}>
+              <div style={styles.dataValue}>{mistakesCount}</div>
+              <div style={styles.dataLabel}>Вопросов с ошибками</div>
             </div>
-            <div style={styles.statLabel}>Не сдано</div>
-          </div>
-          
-          <div style={styles.statCard}>
-            <div style={{ ...styles.statValue, color: '#64b5f6' }}>
-              {bestScore}%
-            </div>
-            <div style={styles.statLabel}>Лучший результат</div>
+            {mistakesCount > 0 && (
+              <button onClick={onClearMistakes} style={styles.clearSmall}>
+                Очистить
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -90,10 +102,7 @@ export default function Statistics({
               <div key={sectionName} style={styles.sectionCard}>
                 <div style={styles.sectionHeader}>
                   <span style={styles.sectionName}>{sectionName}</span>
-                  <span style={{ 
-                    ...styles.sectionAccuracy, 
-                    color: getScoreColor(data.accuracy) 
-                  }}>
+                  <span style={{ ...styles.sectionAccuracy, color: getScoreColor(data.accuracy) }}>
                     {data.accuracy}%
                   </span>
                 </div>
@@ -102,7 +111,7 @@ export default function Statistics({
                   <span>✓ {data.passed} | ✗ {data.total - data.passed}</span>
                 </div>
                 <div style={styles.progressBar}>
-                  <div 
+                  <div
                     style={{
                       ...styles.progressFill,
                       width: `${data.accuracy}%`,
@@ -121,38 +130,30 @@ export default function Statistics({
         <div style={styles.historyHeader}>
           <h2 style={styles.sectionTitle}>История тестирований</h2>
           {history.length > 0 && (
-            <button 
-              onClick={onClearHistory}
-              style={styles.clearButton}
-            >
+            <button onClick={onClearHistory} style={styles.clearButton}>
               Очистить историю
             </button>
           )}
         </div>
-        
+
         {history.length === 0 ? (
-          <div style={styles.emptyHistory}>
-            История пуста. Пройдите первый тест!
-          </div>
+          <div style={styles.emptyHistory}>История пуста. Пройдите первый тест!</div>
         ) : (
           <div style={styles.historyList}>
             {history.slice(0, 20).map((test) => (
               <div key={test.id} style={styles.historyItem}>
                 <div style={styles.historyMain}>
-                  <span style={{
-                    ...styles.historyScore,
-                    color: getScoreColor(test.percent)
-                  }}>
+                  <span style={{ ...styles.historyScore, color: getScoreColor(test.percent) }}>
                     {test.percent}%
                   </span>
-                  <span style={styles.historyStatus}>
+                  <span style={{ ...styles.historyStatus, color: test.passed ? 'var(--green)' : 'var(--red)' }}>
                     {test.passed ? '✓ Сдан' : '✗ Не сдан'}
                   </span>
                 </div>
                 <div style={styles.historyDetails}>
                   <span>{formatDate(test.date)}</span>
                   {test.section && <span>• {test.section}</span>}
-                  <span>• {test.mode === 'practice' ? 'Тренировка' : 'Экзамен'}</span>
+                  <span>• {modeLabel(test.mode)}</span>
                   <span>• {test.correct}/{test.total}</span>
                 </div>
               </div>
@@ -169,151 +170,131 @@ const styles = {
     maxWidth: '900px',
     margin: '0 auto',
     padding: '20px',
-    color: '#eee'
+    color: 'var(--text-primary)'
   },
   header: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '30px'
+    marginBottom: '28px'
   },
-  title: {
-    margin: 0,
-    fontSize: '32px',
-    color: '#fff'
-  },
+  title: { margin: 0, fontSize: '30px', fontWeight: '600', color: 'var(--text-primary)' },
   backButton: {
     padding: '10px 20px',
-    backgroundColor: '#333',
-    color: '#fff',
-    border: '1px solid #444',
-    borderRadius: '6px',
+    backgroundColor: 'var(--bg-card)',
+    color: 'var(--text-primary)',
+    border: '1px solid var(--border)',
+    borderRadius: '8px',
     cursor: 'pointer'
   },
   section: {
-    marginBottom: '40px',
-    backgroundColor: '#1e1e1e',
-    borderRadius: '12px',
-    padding: '25px'
+    marginBottom: '28px',
+    backgroundColor: 'var(--bg-card)',
+    borderRadius: '14px',
+    padding: '24px',
+    border: '1px solid var(--border)'
   },
-  sectionTitle: {
-    margin: '0 0 20px 0',
-    fontSize: '24px',
-    color: '#fff'
-  },
+  sectionTitle: { margin: '0 0 18px 0', fontSize: '20px', fontWeight: '500', color: 'var(--text-primary)' },
   statsGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: '15px'
+    gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+    gap: '12px'
   },
   statCard: {
-    backgroundColor: '#2a2a2a',
-    borderRadius: '8px',
-    padding: '20px',
+    backgroundColor: 'var(--bg-card-2)',
+    borderRadius: '10px',
+    padding: '18px',
     textAlign: 'center'
   },
-  statValue: {
-    fontSize: '36px',
-    fontWeight: 'bold',
-    marginBottom: '5px',
-    color: '#64b5f6'
-  },
-  statLabel: {
-    fontSize: '14px',
-    color: '#888'
-  },
-  sectionsList: {
+  statValue: { fontSize: '32px', fontWeight: '700', marginBottom: '4px' },
+  statLabel: { fontSize: '12px', color: 'var(--text-muted)' },
+  dataRow: { display: 'flex', gap: '12px', flexWrap: 'wrap' },
+  dataCard: {
+    flex: 1,
+    minWidth: '200px',
+    backgroundColor: 'var(--bg-card-2)',
+    borderRadius: '10px',
+    padding: '16px',
     display: 'flex',
-    flexDirection: 'column',
-    gap: '15px'
+    alignItems: 'center',
+    gap: '12px'
   },
+  dataIcon: { fontSize: '28px' },
+  dataInfo: { flex: 1 },
+  dataValue: { fontSize: '24px', fontWeight: '700', color: 'var(--accent)' },
+  dataLabel: { fontSize: '12px', color: 'var(--text-muted)' },
+  clearSmall: {
+    padding: '6px 12px',
+    fontSize: '12px',
+    background: 'none',
+    border: '1px solid var(--red)',
+    color: 'var(--red)',
+    borderRadius: '6px',
+    cursor: 'pointer'
+  },
+  sectionsList: { display: 'flex', flexDirection: 'column', gap: '12px' },
   sectionCard: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: 'var(--bg-card-2)',
     borderRadius: '8px',
-    padding: '15px'
+    padding: '14px'
   },
   sectionHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '8px'
+    marginBottom: '6px'
   },
-  sectionName: {
-    fontSize: '16px',
-    fontWeight: 'bold',
-    color: '#fff'
-  },
-  sectionAccuracy: {
-    fontSize: '18px',
-    fontWeight: 'bold'
-  },
+  sectionName: { fontSize: '14px', fontWeight: '500', color: 'var(--text-primary)' },
+  sectionAccuracy: { fontSize: '16px', fontWeight: '700' },
   sectionDetails: {
     display: 'flex',
-    gap: '15px',
-    fontSize: '14px',
-    color: '#888',
-    marginBottom: '10px'
+    gap: '14px',
+    fontSize: '12px',
+    color: 'var(--text-muted)',
+    marginBottom: '8px'
   },
-  progressBar: {
-    height: '8px',
-    backgroundColor: '#333',
-    borderRadius: '4px',
-    overflow: 'hidden'
-  },
-  progressFill: {
-    height: '100%',
-    transition: 'width 0.3s ease'
-  },
+  progressBar: { height: '6px', backgroundColor: 'var(--bg-input)', borderRadius: '3px', overflow: 'hidden' },
+  progressFill: { height: '100%', transition: 'width 0.3s ease' },
   historyHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '20px'
+    marginBottom: '16px'
   },
   clearButton: {
-    padding: '8px 16px',
-    backgroundColor: 'transparent',
-    color: '#e57373',
-    border: '1px solid #e57373',
+    padding: '8px 14px',
+    background: 'transparent',
+    color: 'var(--red)',
+    border: '1px solid var(--red)',
     borderRadius: '6px',
     cursor: 'pointer',
-    fontSize: '14px'
+    fontSize: '13px'
   },
   emptyHistory: {
     textAlign: 'center',
-    color: '#666',
-    padding: '30px',
-    fontSize: '16px'
+    color: 'var(--text-muted)',
+    padding: '28px',
+    fontSize: '15px'
   },
-  historyList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px'
-  },
+  historyList: { display: 'flex', flexDirection: 'column', gap: '10px' },
   historyItem: {
-    backgroundColor: '#2a2a2a',
+    backgroundColor: 'var(--bg-card-2)',
     borderRadius: '8px',
-    padding: '15px'
+    padding: '14px'
   },
   historyMain: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '8px'
+    marginBottom: '6px'
   },
-  historyScore: {
-    fontSize: '24px',
-    fontWeight: 'bold'
-  },
-  historyStatus: {
-    fontSize: '14px',
-    color: '#888'
-  },
+  historyScore: { fontSize: '22px', fontWeight: '700' },
+  historyStatus: { fontSize: '13px', fontWeight: '600' },
   historyDetails: {
     display: 'flex',
-    gap: '10px',
-    fontSize: '13px',
-    color: '#666',
+    gap: '8px',
+    fontSize: '12px',
+    color: 'var(--text-muted)',
     flexWrap: 'wrap'
   }
 };

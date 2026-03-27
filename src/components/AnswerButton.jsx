@@ -1,51 +1,47 @@
 import React from 'react';
 
-export default function AnswerButton({ 
-  answer, 
+export default function AnswerButton({
+  answer,
   index,
-  isSelected, 
-  isCorrect, 
-  isPracticeMode, 
+  isSelected,
+  isCorrect,
+  isPracticeMode,
   answered,
   onClick,
   disabled = false
 }) {
-  // Проверяем, что индекс в пределах количества вариантов
   const isAnswerIndexValid = index < 6;
-  
+
   const getStateStyle = () => {
-    // Режим практики и ответ дан
     if (answered && isPracticeMode) {
       if (isCorrect) {
-        return { 
-          borderColor: '#4caf50', 
-          backgroundColor: 'rgba(76, 175, 80, 0.2)', 
-          color: '#81c784' 
+        return {
+          borderColor: 'var(--green)',
+          backgroundColor: 'var(--green-bg)',
+          color: 'var(--green)'
         };
       }
       if (isSelected) {
-        return { 
-          borderColor: '#f44336', 
-          backgroundColor: 'rgba(244, 67, 54, 0.2)', 
-          color: '#e57373' 
+        return {
+          borderColor: 'var(--red)',
+          backgroundColor: 'var(--red-bg)',
+          color: 'var(--red)'
         };
       }
     }
-    
-    // Выбран ответ (не в режиме практики или еще не ответил)
+
     if (isSelected) {
-      return { 
-        borderColor: '#1976d2', 
-        backgroundColor: 'rgba(25, 118, 210, 0.2)', 
-        color: '#64b5f6' 
+      return {
+        borderColor: 'var(--accent)',
+        backgroundColor: 'var(--accent-bg)',
+        color: 'var(--accent)'
       };
     }
-    
-    // Стандартное состояние
-    return { 
-      borderColor: '#444', 
-      backgroundColor: '#2a2a2a', 
-      color: '#eee' 
+
+    return {
+      borderColor: 'var(--border)',
+      backgroundColor: 'var(--bg-card)',
+      color: 'var(--text-primary)'
     };
   };
 
@@ -74,19 +70,20 @@ const styles = {
     alignItems: 'flex-start',
     width: '100%',
     padding: '14px 18px',
-    fontSize: '16px',
+    fontSize: '15px',
     textAlign: 'left',
     lineHeight: '1.5',
     borderRadius: '8px',
     border: '2px solid',
-    transition: 'all 0.2s ease',
+    transition: 'all 0.15s ease',
     minHeight: '50px',
-    marginBottom: '10px'
+    marginBottom: '2px'
   },
   answerNumber: {
     marginRight: '12px',
-    fontWeight: 'bold',
-    minWidth: '24px'
+    fontWeight: '700',
+    minWidth: '22px',
+    flexShrink: 0
   },
   answerText: {
     flex: 1
